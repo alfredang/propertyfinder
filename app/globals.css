@@ -1,0 +1,200 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radius: 0.5rem;
+  --background: 255 255 255;
+  --foreground: 15 23 42;
+  --muted: 241 245 249;
+  --muted-foreground: 100 116 139;
+  --border: 226 232 240;
+  --input: 226 232 240;
+  --ring: 59 130 246;
+}
+
+@layer base {
+  * {
+    @apply border-secondary-200;
+  }
+
+  body {
+    @apply bg-white text-secondary-900 antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-secondary-100;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-secondary-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-secondary-400;
+  }
+}
+
+@layer components {
+  /* Container */
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Property card hover effect */
+  .property-card {
+    @apply bg-white rounded-lg shadow-card transition-all duration-200 hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  /* Search input */
+  .search-input {
+    @apply w-full px-4 py-3 rounded-lg border border-secondary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all;
+  }
+
+  /* Button variants */
+  .btn-primary {
+    @apply bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 active:bg-primary-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary-100 text-secondary-700 px-4 py-2 rounded-lg font-medium hover:bg-secondary-200 active:bg-secondary-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline {
+    @apply border border-secondary-300 text-secondary-700 px-4 py-2 rounded-lg font-medium hover:bg-secondary-50 active:bg-secondary-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Price tag styling */
+  .price-tag {
+    @apply text-xl font-bold text-primary-600;
+  }
+
+  .price-tag-rent::after {
+    content: "/mo";
+    @apply text-sm font-normal text-secondary-500 ml-1;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-sale {
+    @apply bg-primary-100 text-primary-700;
+  }
+
+  .badge-rent {
+    @apply bg-accent-100 text-accent-700;
+  }
+
+  .badge-featured {
+    @apply bg-warning-50 text-warning-600;
+  }
+
+  /* Map marker */
+  .map-marker {
+    @apply px-2 py-1 rounded-full text-xs font-semibold cursor-pointer transform transition-all duration-200 hover:scale-110;
+  }
+
+  .map-marker-default {
+    @apply bg-white text-secondary-900 shadow-md border border-secondary-200;
+  }
+
+  .map-marker-selected {
+    @apply bg-primary-600 text-white shadow-lg scale-110;
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    @apply bg-secondary-200 animate-pulse rounded;
+  }
+
+  /* Form label */
+  .form-label {
+    @apply block text-sm font-medium text-secondary-700 mb-1.5;
+  }
+
+  /* Form input */
+  .form-input {
+    @apply w-full px-3 py-2 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all;
+  }
+
+  /* Form error */
+  .form-error {
+    @apply text-sm text-error-500 mt-1;
+  }
+}
+
+@layer utilities {
+  /* Line clamp utilities */
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Gradient backgrounds */
+  .gradient-hero {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+  }
+
+  /* Hide scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Aspect ratios */
+  .aspect-property {
+    aspect-ratio: 4/3;
+  }
+
+  .aspect-property-wide {
+    aspect-ratio: 16/9;
+  }
+}
+
+/* Mapbox overrides */
+.mapboxgl-popup-content {
+  @apply p-0 rounded-lg overflow-hidden shadow-dropdown;
+}
+
+.mapboxgl-popup-close-button {
+  @apply text-secondary-500 hover:text-secondary-700 text-lg p-2;
+}
+
+/* React Query loading states */
+[data-loading="true"] {
+  @apply opacity-50 pointer-events-none;
+}

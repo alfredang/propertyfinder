@@ -1,0 +1,334 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USER MANAGEMENT ====================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  firstName     String
+  lastName      String
+  phone         String?
+  avatar        String?
+  role          UserRole  @default(USER)
+  emailVerified DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  favorites Favorite[]
+  searches  SavedSearch[]
+  inquiries Inquiry[]
+  accounts  Account[] // OAuth accounts
+  sessions  Session[]
+  agent     Agent?
+
+  @@index([email])
+  @@index([role])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum UserRole {
+  USER
+  AGENT
+  ADMIN
+}
+
+// ==================== AGENT MANAGEMENT ====================
+
+model Agent {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  licenseNumber   String   @unique
+  agency          String
+  specializations String[]
+  bio             String?  @db.Text
+  yearsExperience Int      @default(0)
+  rating          Float    @default(0)
+  reviewCount     Int      @default(0)
+  isVerified      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  properties Property[]
+  inquiries  Inquiry[]
+
+  @@index([agency])
+  @@index([isVerified])
+}
+
+// ==================== PROPERTY MANAGEMENT ====================
+
+model Property {
+  id          String         @id @default(cuid())
+  title       String
+  description String         @db.Text
+  slug        String         @unique
+
+  // Listing details
+  listingType  ListingType
+  propertyType PropertyType
+  status       PropertyStatus @default(ACTIVE)
+
+  // Pricing
+  price       Decimal  @db.Decimal(15, 2)
+  pricePerSqft Decimal? @db.Decimal(10, 2)
+
+  // Property specs
+  bedrooms    Int
+  bathrooms   Int
+  floorArea   Int // in sqft
+  landArea    Int? // in sqft (for landed properties)
+  floor       Int?
+  totalFloors Int?
+  yearBuilt   Int?
+  tenure      Tenure?
+  furnishing  Furnishing?
+  facing      String?
+
+  // Location
+  address    String
+  unitNumber String?
+  postalCode String
+  district   String
+  region     String
+
+  // Geospatial
+  latitude  Float
+  longitude Float
+
+  // Metadata
+  views         Int      @default(0)
+  isFeatured    Boolean  @default(false)
+  isVerified    Boolean  @default(false)
+  availableFrom DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  publishedAt   DateTime?
+
+  // Relations
+  agentId      String
+  agent        Agent             @relation(fields: [agentId], references: [id])
+  images       PropertyImage[]
+  amenities    PropertyAmenity[]
+  favorites    Favorite[]
+  inquiries    Inquiry[]
+  nearbyPlaces NearbyPlace[]
+
+  @@index([listingType])
+  @@index([propertyType])
+  @@index([status])
+  @@index([price])
+  @@index([bedrooms])
+  @@index([bathrooms])
+  @@index([floorArea])
+  @@index([district])
+  @@index([region])
+  @@index([postalCode])
+  @@index([agentId])
+  @@index([isFeatured])
+  @@index([createdAt])
+  @@index([latitude, longitude])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  url        String
+  thumbnail  String?
+  caption    String?
+  order      Int      @default(0)
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([isPrimary])
+}
+
+model Amenity {
+  id       String          @id @default(cuid())
+  name     String          @unique
+  icon     String?
+  category AmenityCategory
+
+  properties PropertyAmenity[]
+}
+
+model PropertyAmenity {
+  propertyId String
+  amenityId  String
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity  Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+}
+
+model NearbyPlace {
+  id         String     @id @default(cuid())
+  propertyId String
+  name       String
+  type       NearbyType
+  distance   Int // in meters
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+}
+
+enum ListingType {
+  SALE
+  RENT
+}
+
+enum PropertyType {
+  HDB
+  CONDO
+  LANDED
+  COMMERCIAL
+  INDUSTRIAL
+}
+
+enum PropertyStatus {
+  DRAFT
+  ACTIVE
+  PENDING
+  SOLD
+  RENTED
+  EXPIRED
+}
+
+enum Tenure {
+  FREEHOLD
+  LEASEHOLD_99
+  LEASEHOLD_999
+}
+
+enum Furnishing {
+  UNFURNISHED
+  PARTIAL
+  FULLY_FURNISHED
+}
+
+enum AmenityCategory {
+  INTERIOR
+  EXTERIOR
+  FACILITY
+  SECURITY
+}
+
+enum NearbyType {
+  MRT
+  BUS_STOP
+  SCHOOL
+  MALL
+  HOSPITAL
+  PARK
+  SUPERMARKET
+}
+
+// ==================== USER INTERACTIONS ====================
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+  @@index([propertyId])
+}
+
+model SavedSearch {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  filters      Json
+  alertEnabled Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  userId     String
+  propertyId String
+  agentId    String
+  message    String        @db.Text
+  status     InquiryStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  agent    Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([propertyId])
+  @@index([agentId])
+  @@index([status])
+}
+
+enum InquiryStatus {
+  PENDING
+  RESPONDED
+  CLOSED
+}
