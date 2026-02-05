@@ -9,7 +9,7 @@
 
 A full-stack property listing website inspired by PropertyGuru Singapore, built with Next.js 14, TypeScript, Prisma, and PostgreSQL.
 
-**🚀 Live Demo:** [https://propertyfinder-sg.netlify.app](https://propertyfinder-sg.netlify.app)
+**🚀 Live Demo:** [https://propertyguruking.netlify.app](https://propertyguruking.netlify.app)
 
 ![PropertyFinder Screenshot](https://via.placeholder.com/800x400?text=PropertyFinder+Screenshot)
 
